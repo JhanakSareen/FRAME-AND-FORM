@@ -1,0 +1,180 @@
+/* depth.css - holographic cards, 3D photo ring, category cube and hover distortion */
+
+/* ================= 1. Holographic photo cards ================= */
+/* a rainbow foil that slides with the pointer (the pointer position comes from fx.js) */
+.photo-card:hover { scale: 1.02; }
+.photo-card-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  mix-blend-mode: color-dodge;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 110, 190, 0.45) 35%,
+    rgba(110, 200, 255, 0.45) 50%, rgba(150, 255, 160, 0.4) 65%, transparent 80%);
+  background-size: 260% 260%;
+  background-position: var(--mx, 50%) var(--my, 50%);
+}
+.photo-card:hover .photo-card-image::before { opacity: 0.5; }
+
+/* flip mode (switched on with the "Cards" chip): the card turns over on its first click */
+.card-back { display: none; }
+.flip-mode .photo-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(calc(var(--ry, 0deg) + var(--flip, 0deg)));
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.flip-mode .photo-card.flipped { --flip: 180deg; }
+.flip-mode .photo-card-image,
+.flip-mode .photo-card-text { backface-visibility: hidden; }
+.flip-mode .card-back {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.2rem;
+  background: linear-gradient(160deg, #1d1b18, #0e0e0d);
+  border: 1px solid var(--brown);
+  backface-visibility: hidden;
+  transform: rotateY(180deg);
+}
+.card-back h3 { margin: 0; font-size: 1.2rem; font-weight: 400; }
+.card-back p { margin: 0; font-size: 0.9rem; color: var(--text-muted); }
+
+/* ================= 2. 3D photo ring ================= */
+.ring-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: var(--space-sm); }
+.ring-chip {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.55rem 1.1rem;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.ring-chip:hover { border-color: var(--olive); }
+.ring-chip.active { background: var(--olive); border-color: var(--olive); color: #fff; }
+
+.ring-stage {
+  position: relative;
+  height: 440px;
+  overflow: hidden;
+  perspective: 1500px;
+  perspective-origin: 50% 40%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  margin: var(--space-sm) 0;
+}
+.ring-stage:active { cursor: grabbing; }
+.ring-stage:focus-visible { outline: 2px solid var(--olive); outline-offset: 4px; }
+.ring { position: absolute; left: 50%; top: 42%; width: 0; height: 0; transform-style: preserve-3d; }
+.ring-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: block;
+  backface-visibility: hidden;
+  filter: brightness(calc(0.45 + var(--near, 0) * 0.55));
+}
+.ring-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.5);
+}
+.ring-item span {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 0.7rem);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.ring-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+.ring-info h3 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+.ring-controls { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+/* ================= 3. Category cube ================= */
+.cube-layout { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-xl); align-items: center; }
+.cube-links { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.cube-links li { margin-bottom: 0.4rem; }
+.cube-links a { text-decoration: none; border-bottom: 1px solid var(--olive); }
+.cube-links a:hover { color: var(--brown); }
+
+.cube-stage {
+  --cube: 300px;
+  position: relative;
+  height: calc(var(--cube) * 1.55);
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.cube-stage:active { cursor: grabbing; }
+/* a soft glow on the "floor" under the cube */
+.cube-stage::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 6%;
+  width: calc(var(--cube) * 1.1);
+  height: calc(var(--cube) * 0.18);
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(167, 123, 91, 0.35), transparent 70%);
+  pointer-events: none;
+}
+.cube { position: relative; width: var(--cube); height: var(--cube); transform-style: preserve-3d; }
+.cube-face, .cube-cap { position: absolute; inset: 0; backface-visibility: hidden; border: 1px solid rgba(242, 240, 232, 0.28); }
+.cube-face {
+  display: block;
+  overflow: hidden;
+  text-decoration: none;
+  background: #111;
+  transform: rotateY(var(--ry)) translateZ(calc(var(--cube) / 2));
+}
+.cube-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); transition: filter 0.3s; pointer-events: none; }
+.cube-face:hover img, .cube-face:focus-visible img { filter: brightness(0.85); }
+.cube-label { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; color: var(--text); }
+.cube-label small { font-size: 0.7rem; letter-spacing: 0.2em; color: #D9B99B; }
+.cube-label b { font-family: var(--font-heading); font-weight: 400; font-size: 1.5rem; }
+.cube-label em { font-style: normal; font-size: 0.8rem; color: var(--text-muted); }
+.cube-cap { display: grid; place-items: center; background: #0e0e0d; font-size: 0.8rem; letter-spacing: 0.3em; color: var(--text-muted); }
+.cube-cap.top { transform: rotateX(90deg) translateZ(calc(var(--cube) / 2)); }
+.cube-cap.bottom { transform: rotateX(-90deg) translateZ(calc(var(--cube) / 2)); }
+
+/* ================= 4. Hover distortion (distort.js) ================= */
+.distort-wrap { position: relative; display: block; overflow: hidden; }
+.distort-wrap > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.distort-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.distort-wrap.active .distort-canvas { opacity: 1; }
+.plane .distort-wrap { height: 100%; overflow: visible; box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .flip-mode .photo-card { transition: none; }
+}

@@ -1,0 +1,45 @@
+/* category.css - category pages and the photograph detail page */
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-md);
+}
+.category-grid .photo-card-image { aspect-ratio: 4 / 3; flex: none; }
+/* portraits are taller, so they get a portrait crop */
+.portrait-grid .photo-card-image { aspect-ratio: 3 / 4; }
+
+.category-summary { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin-top: var(--space-md); }
+.category-summary strong { font-family: var(--font-heading); font-size: 2rem; font-weight: 500; }
+.topic-list { color: var(--text-muted); max-width: 680px; }
+
+/* each category page has its own accent line */
+.theme-nature .page-intro { border-top: 6px solid var(--olive); }
+.theme-architecture .page-intro { border-top: 6px solid var(--text); }
+.theme-portraits .page-intro { border-top: 6px solid var(--brown); }
+
+.category-nav {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- Detail page ---------- */
+.detail { display: grid; grid-template-columns: 7fr 5fr; gap: var(--space-lg); padding: var(--space-lg) 0 var(--space-xl); align-items: start; }
+.detail-figure { margin: 0; }
+.detail-figure img { width: 100%; max-height: 80vh; object-fit: cover; }
+.detail-figure figcaption { margin-top: 0.6rem; font-size: 0.9rem; color: var(--text-muted); }
+.detail-info h1 { font-size: clamp(2rem, 3.5vw, 3rem); }
+.counter { font-size: 0.85rem; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: var(--space-sm); }
+.small-heading { font-family: var(--font-body); font-size: 0.9rem; font-weight: 600; margin-top: var(--space-md); }
+.keyword-list { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0 0 var(--space-md); }
+.keyword-list li { padding: 0.2rem 0.7rem; font-size: 0.85rem; border: 1px solid var(--border); }
+.detail-nav { display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md); }
+.detail-links { display: flex; flex-wrap: wrap; gap: var(--space-md); font-size: 0.9rem; }
+.detail-links a:hover { color: var(--olive); }
+
+.message-box { grid-column: 1 / -1; max-width: 560px; padding: var(--space-xl) 0; }

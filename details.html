@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0B0A">
+  <script>
+    /* Intro screen: plays once per visit. This only puts a black cover up early so the page never flashes. */
+    (function () {
+      try {
+        if (!sessionStorage.getItem("ff-intro") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          document.documentElement.classList.add("intro-pending");
+          setTimeout(function () { document.documentElement.classList.remove("intro-pending"); }, 6000);
+        }
+      } catch (e) { /* storage blocked: no intro */ }
+    })();
+  </script>
+  <title>Photograph | VYNC FRAME & FORM</title>
+  <meta name="description" content="VYNC FRAME &amp; FORM - The Art of Seeing. A curated photography collection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/gallery.css">
+  <link rel="stylesheet" href="css/category.css">
+  <link rel="stylesheet" href="css/space.css">
+  <link rel="stylesheet" href="css/features.css">
+  <link rel="stylesheet" href="css/effects.css">
+  <link rel="stylesheet" href="css/depth.css">
+  <link rel="stylesheet" href="css/worlds.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/mobile.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="logo" href="index.html" aria-label="VYNC FRAME &amp; FORM, back to homepage"><span class="logo-prefix">VYNC</span> FRAME &amp; FORM</a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="nav-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-list" id="nav-menu">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="gallery.html" class="active" aria-current="page">Gallery</a></li>
+        <li class="dropdown">
+          <button class="dropdown-toggle" id="dropdown-toggle" aria-expanded="false" aria-controls="dropdown-menu">Categories</button>
+          <ul class="dropdown-menu" id="dropdown-menu">
+            <li><a href="nature.html">Nature</a></li>
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="portraits.html">Portraits</a></li>
+          </ul>
+        </li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="detail" id="detail"></div>
+    </div>
+    <section class="container related" id="related">
+      <div class="section-head">
+        <p class="eyebrow"><span>More</span> You may also like</p>
+        <h2>Related <em>photographs</em></h2>
+      </div>
+      <div class="related-grid" id="related-grid"></div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="logo" href="index.html"><span class="logo-prefix">VYNC</span> FRAME &amp; FORM</a>
+          <p>The Art of Seeing.</p>
+        </div>
+        <nav aria-label="Quick links">
+          <h4>Quick links</h4>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="gallery.html">Gallery</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="contact.html">Contact</a></li>
+            <li><a href="immersive.html">Immersive View</a></li>
+            <li><a href="room.html">Walk-through Room</a></li>
+            <li><a href="timeline.html">Time Tunnel</a></li>
+            <li><a href="universe.html">Colour Universe</a></li>
+            <li><a href="stories.html">Photo Stories</a></li>
+            <li><a href="compare.html">Compare</a></li>
+            <li><a href="exhibition.html">Your Exhibition</a></li>
+          </ul>
+        </nav>
+        <nav aria-label="Categories">
+          <h4>Categories</h4>
+          <ul>
+            <li><a href="nature.html">Nature</a></li>
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="portraits.html">Portraits</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 VYNC FRAME &amp; FORM. All rights reserved.</p>
+        <p>Designed and Developed by: Jhanak Sareen, VYNC</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/photographs.js"></script>
+  <script src="js/line-spiral.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/daylight.js"></script>
+  <script src="js/mood.js"></script>
+  <script src="js/colour.js"></script>
+  <script src="js/details.js"></script>
+  <script src="js/mobile.js"></script>
+  <script src="js/distort.js"></script>
+</body>
+</html>

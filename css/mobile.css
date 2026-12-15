@@ -1,0 +1,199 @@
+/* mobile.css - phone and tablet layout. Loaded last, so it refines responsive.css.
+   Goal: an app-like feel (like VSCO or Pinterest): a bottom tab bar, a two-column photo
+   feed, sideways-scrolling filter chips, and comfortably large touch targets. */
+
+html { -webkit-text-size-adjust: 100%; }
+body { overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+a, button, label, select { touch-action: manipulation; }   /* no tap delay */
+
+/* the bottom bar, the "More" sheet and the swipe hint only exist on small screens */
+.m-bar, .m-backdrop, .m-sheet, .m-hint { display: none; }
+
+/* ================= Tablet and phone: masonry photo feed ================= */
+@media (max-width: 1024px) {
+  .gallery-grid, .category-grid { display: block; column-count: 3; column-gap: 14px; }
+  .gallery-grid > *, .category-grid > * { break-inside: avoid; margin: 0 0 14px; }
+  .gallery-grid .photo-card:nth-child(n) { grid-row: auto; grid-column: auto; }
+
+  /* different heights give the feed its staggered, Pinterest-style rhythm */
+  .gallery-grid .photo-card-image,
+  .category-grid .photo-card-image { flex: none; aspect-ratio: 4 / 5; }
+  .gallery-grid .photo-card:nth-child(4n + 2) .photo-card-image,
+  .category-grid > :nth-child(4n + 2) .photo-card-image { aspect-ratio: 1 / 1; }
+  .gallery-grid .photo-card:nth-child(4n + 3) .photo-card-image,
+  .category-grid > :nth-child(4n + 3) .photo-card-image { aspect-ratio: 3 / 4; }
+  .gallery-grid .photo-card:nth-child(4n) .photo-card-image,
+  .category-grid > :nth-child(4n) .photo-card-image { aspect-ratio: 5 / 6; }
+}
+
+/* ================= Phone and small tablet: app layout ================= */
+@media (max-width: 820px) {
+  :root {
+    --header-h: calc(60px + env(safe-area-inset-top, 0px));
+    --tabbar: calc(60px + env(safe-area-inset-bottom, 0px));
+  }
+  body { padding-bottom: var(--tabbar); }
+
+  .site-header { padding-top: env(safe-area-inset-top, 0px); backdrop-filter: none; background: rgba(11, 11, 10, 0.94); }
+  .nav-bar { min-height: 60px; }
+  .nav-list { max-height: calc(100svh - var(--header-h) - var(--tabbar)); overflow-y: auto; }
+
+  /* the side chips move into the "More" sheet */
+  .sh-actions { display: none; }
+
+  /* heights that follow the visible screen, not the one hidden behind browser bars */
+  .immersive { height: calc(100svh - var(--header-h) - var(--tabbar)); min-height: 440px; overscroll-behavior: none; }
+  .story-visual { top: var(--header-h); }
+
+  .fx-grain { animation: none; }               /* saves battery */
+  input, select, textarea { font-size: 16px; } /* stops iPhones zooming in on focus */
+
+  /* ----- bottom tab bar ----- */
+  .m-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 60;
+    display: flex;
+    height: var(--tabbar);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(11, 11, 10, 0.88);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+  .m-tab {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 48px;
+    font: inherit;
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .m-tab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .m-tab.active { color: var(--text); }
+  .m-tab.active::before { content: ""; position: absolute; top: 0; width: 26px; height: 2px; background: var(--brown); }
+  .m-badge {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 6px);
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    font-size: 0.6rem;
+    line-height: 16px;
+    text-align: center;
+    color: #fff;
+    background: var(--brown);
+  }
+
+  /* ----- "More" sheet ----- */
+  .m-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    display: block;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .m-sheet {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 71;
+    display: block;
+    max-height: 82svh;
+    overflow-y: auto;
+    padding: 0.9rem 1.1rem calc(1.2rem + env(safe-area-inset-bottom, 0px));
+    background: #121211;
+    border-top: 1px solid var(--border);
+    border-radius: 18px 18px 0 0;
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s 0.4s;
+  }
+  .m-open .m-backdrop { opacity: 1; pointer-events: auto; }
+  .m-open .m-sheet { transform: none; visibility: visible; transition-delay: 0s; }
+  .m-open { overflow: hidden; }
+  .m-grip { width: 38px; height: 4px; margin: 0 auto 1rem; border-radius: 2px; background: #444; }
+  .m-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin-bottom: var(--space-md); }
+  .m-link, .m-toggle, .m-close {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 48px;
+    padding: 0.8rem 1rem;
+    font: inherit;
+    font-size: 0.9rem;
+    text-decoration: none;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .m-toggle { margin-bottom: 0.6rem; }
+  .m-toggle b { font-weight: 500; color: #D9B99B; }
+  .m-close { justify-content: center; margin-top: var(--space-sm); color: var(--text-muted); }
+
+  .m-hint { display: block; margin: 0.4rem 0 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+
+  /* ----- touch-sized controls ----- */
+  .btn { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+  .compare-handle::after { width: 52px; height: 52px; }
+}
+
+/* ================= Phone: two-column feed, compact captions ================= */
+@media (max-width: 600px) {
+  .gallery-grid, .category-grid { column-count: 2; column-gap: 10px; }
+  .gallery-grid > *, .category-grid > * { margin-bottom: 12px; }
+
+  .photo-card-text { padding: 0.55rem 0.1rem 0.2rem; }
+  .photo-card-text h3 { font-size: 0.98rem; line-height: 1.25; }
+  .photo-card-text p, .photo-card-text .view-link { display: none; }   /* the feed shows title and category only */
+  .photo-card .photo-category { font-size: 0.62rem; }
+
+  /* filter rows become sideways-scrolling chip strips */
+  .filter-list, .swatch-list, .ring-filters, .story-tabs, .chip-list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: -1.1rem;
+    padding-inline: 1.1rem;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .filter-list::-webkit-scrollbar, .swatch-list::-webkit-scrollbar, .ring-filters::-webkit-scrollbar,
+  .story-tabs::-webkit-scrollbar, .chip-list::-webkit-scrollbar { display: none; }
+  .filter-btn, .swatch, .ring-chip, .chip { flex: 0 0 auto; min-height: 44px; white-space: nowrap; }
+
+  /* Immersive View: the chips sit under the back link instead of beside it */
+  .hud-top { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+  .hud-top > .chip-list { min-width: 0; max-width: 100%; margin-inline: 0; padding-inline: 0; }
+
+  /* detail page: the photograph goes edge to edge */
+  .detail-figure { margin: 0 -1.1rem; }
+  .detail-figure img { max-height: 68svh; }
+  .detail-figure figcaption { padding: 0 1.1rem; }
+  .detail-actions .btn, .detail-nav .btn { flex: 1 1 calc(50% - 0.5rem); }
+
+  .hero-buttons .btn { flex: 1 1 100%; }
+  .exhibition-tools .btn { flex: 1 1 100%; }
+  .ring-controls { width: 100%; }
+  .ring-controls .btn { flex: 1 1 auto; }
+}
+
+@media (max-width: 360px) {
+  .container { padding: 0 0.9rem; }
+  .gallery-grid, .category-grid { column-gap: 8px; }
+}

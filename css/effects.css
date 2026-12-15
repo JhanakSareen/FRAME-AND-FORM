@@ -1,0 +1,154 @@
+/* effects.css - styles for js/effects.js
+   1. intro screen  2. custom cursor  3. letter-by-letter headings  4. grain and vignette */
+
+/* ---------- 1. Intro loading screen ---------- */
+/* A black cover is shown from the very first paint (set by a tiny script in <head>)
+   so the page never flashes before the intro appears. */
+html.intro-pending { overflow: hidden; }
+html.intro-pending::before { content: ""; position: fixed; inset: 0; z-index: 9998; background: #050505; }
+html.intro-active { overflow: hidden; }
+
+.intro { position: fixed; inset: 0; z-index: 9999; color: #F2F0E8; }
+
+.intro-panel {
+  position: absolute; left: 0; right: 0; height: 50.2%;
+  background: #050505;
+  transition: transform 0.95s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.intro-top { top: 0; }
+.intro-bottom { bottom: 0; }
+.intro-open .intro-top { transform: translateY(-101%); }
+.intro-open .intro-bottom { transform: translateY(101%); }
+
+.intro-content {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transition: opacity 0.28s ease;
+}
+.intro-out .intro-content { opacity: 0; pointer-events: none; }
+
+.intro-logo { width: min(86vw, 900px); height: auto; overflow: visible; }
+.intro-logo text {
+  font-family: var(--font-heading, Georgia, serif);
+  font-size: 68px;
+  fill: transparent;
+  stroke: #F2F0E8;
+  stroke-width: 1.1;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: intro-draw 1.2s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards, intro-fill 0.5s 0.95s ease forwards;
+}
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-fill { to { fill: #F2F0E8; } }
+
+.intro-tag {
+  margin: 0.2rem 0 0;
+  font-size: 0.72rem; letter-spacing: 0.3em; text-transform: uppercase;
+  color: #A29F94;
+  opacity: 0; animation: intro-fade 0.7s 0.9s ease forwards;
+}
+@keyframes intro-fade { to { opacity: 1; } }
+
+.intro-count {
+  position: absolute; left: clamp(1rem, 4vw, 3rem); bottom: clamp(1.2rem, 4vw, 2.6rem);
+  margin: 0;
+  font-family: var(--font-heading, Georgia, serif); font-style: italic;
+  font-size: clamp(3rem, 11vw, 8rem); line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.intro-line { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: #2D2C29; }
+.intro-line i { display: block; height: 100%; background: #A77B5B; transform: scaleX(0); transform-origin: left; }
+
+.intro-skip {
+  position: absolute; right: clamp(1rem, 4vw, 3rem); bottom: clamp(1.4rem, 4vw, 2.8rem);
+  font: inherit; font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: #F2F0E8; background: transparent;
+  border: 1px solid rgba(242, 240, 232, 0.45); padding: 0.6rem 1.1rem; cursor: pointer;
+}
+.intro-skip:hover, .intro-skip:focus-visible { background: #F2F0E8; color: #0B0B0A; }
+
+/* ---------- 2. Custom cursor (mouse only) ---------- */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.has-cursor input, .has-cursor textarea, .has-cursor select { cursor: auto !important; }
+
+.fx-cursor, .fx-cursor-dot {
+  position: fixed; left: 0; top: 0; z-index: 10001;
+  pointer-events: none; opacity: 0; transition: opacity 0.25s;
+}
+.fx-cursor.on, .fx-cursor-dot.on { opacity: 1; }
+
+.fx-cursor-ring {
+  position: absolute; left: 0; top: 0;
+  width: 34px; height: 34px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(242, 240, 232, 0.75);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  transition: width 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), height 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background 0.3s, border-color 0.3s, opacity 0.2s;
+}
+.fx-cursor-ring.press { width: 26px; height: 26px; }
+.fx-cursor-label {
+  font-size: 0.68rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600;
+  color: #0B0B0A; opacity: 0; transition: opacity 0.2s;
+}
+.fx-cursor-dot::after {
+  content: ""; position: absolute; left: -3px; top: -3px; width: 6px; height: 6px;
+  border-radius: 50%; background: #F2F0E8; transition: opacity 0.2s;
+}
+
+.fx-cursor-ring[data-state="text"] { width: 12px; height: 12px; }                              /* shrinks over text */
+.fx-cursor-ring[data-state="link"] { width: 54px; height: 54px; background: rgba(242, 240, 232, 0.1); }
+.fx-cursor-ring[data-state="view"],
+.fx-cursor-ring[data-state="drag"] { width: 88px; height: 88px; background: rgba(242, 240, 232, 0.94); border-color: transparent; }
+.fx-cursor-ring[data-state="view"] .fx-cursor-label,
+.fx-cursor-ring[data-state="drag"] .fx-cursor-label { opacity: 1; }
+.fx-cursor-ring[data-state="hidden"] { opacity: 0; }
+.fx-cursor-dot[data-state="view"]::after,
+.fx-cursor-dot[data-state="drag"]::after,
+.fx-cursor-dot[data-state="hidden"]::after { opacity: 0; }
+
+/* ---------- 3. Headings: letter by letter, out of a mask ---------- */
+.tx-w {
+  display: inline-block; overflow: hidden; vertical-align: top;
+  padding: 0.06em 0.1em 0.2em; margin: -0.06em -0.1em -0.2em;   /* room for descenders and italics */
+}
+.tx-c {
+  display: inline-block;
+  transform: translateY(135%);
+  transition: transform 0.95s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--d, 0) * 1ms);
+  will-change: transform;
+}
+.tx-in .tx-c { transform: none; }
+.tx-done .tx-w { overflow: visible; }
+.tx-done .tx-c { transition: none; will-change: auto; }
+
+/* ---------- 4. Film grain and vignette ---------- */
+.fx-vignette {
+  position: fixed; inset: 0; z-index: 900; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.5) 100%);
+}
+.fx-grain {
+  position: fixed; inset: -50%; width: 200%; height: 200%; z-index: 901; pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-shift 0.8s steps(6) infinite;
+  will-change: transform;
+}
+@keyframes grain-shift {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-4%, 3%); }
+  40%  { transform: translate(3%, -5%); }
+  60%  { transform: translate(-5%, -2%); }
+  80%  { transform: translate(4%, 4%); }
+  100% { transform: translate(0, 0); }
+}
+.fx-off .fx-grain { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-grain { animation: none; }       /* the grain stays as a still texture */
+  .intro { display: none; }
+}
+@media print {
+  .fx-vignette, .fx-grain, .intro, .fx-cursor, .fx-cursor-dot { display: none; }
+}
